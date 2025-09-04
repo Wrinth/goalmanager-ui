@@ -1,0 +1,58 @@
+/* 自定义Ant Design样式 */
+.app-layout {
+    min-height: 100vh;
+}
+
+.app-header {
+    background: #001529;
+    color: white;
+    display: flex;
+    align-items: center;
+}
+
+.app-content {
+    padding: 24px;
+    background: #f0f2f5;
+}
+
+.main-tabs .ant-tabs-nav {
+    margin-bottom: 24px;
+}
+
+/* 目标卡片样式 */
+.goal-card {
+    margin-bottom: 16px;
+    width: 100%;
+}
+
+.goal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.goal-description {
+    color: #666;
+    margin-bottom: 16px;
+}
+
+.progress-section {
+    margin-bottom: 16px;
+}
+
+.progress-text {
+    margin-left: 8px;
+    font-weight: 500;
+}
+
+.goal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ant-list-item {
+    border-block-end: none !important;
+    padding: 0 !important;
+}

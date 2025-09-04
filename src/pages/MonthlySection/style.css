@@ -1,0 +1,126 @@
+.monthly-section {
+    padding: 0;
+}
+
+.monthly-section .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.monthly-section .section-header h2 {
+    margin: 0;
+    color: #262626;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.monthly-section .loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+}
+
+.categories-container {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.category-section .ant-divider {
+    border-top-color: rgba(0, 0, 0, 0.15);
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+.category-section .category-count {
+    color: #8c8c8c;
+    font-size: 12px;
+}
+
+.empty-category {
+    background-color: #fafafa;
+    border-radius: 8px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+}
+
+.goal-card {
+    margin-bottom: 12px;
+    border-radius: 8px;
+    transition: box-shadow 0.3s ease;
+}
+
+.goal-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.goal-card .goal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.goal-card .goal-description {
+    color: #595959;
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+.goal-card .progress-section {
+    margin-bottom: 12px;
+}
+
+.goal-card .progress-text {
+    display: block;
+    text-align: right;
+    font-size: 12px;
+    color: #8c8c8c;
+    margin-top: 4px;
+}
+
+.goal-card .goal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f0;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .monthly-section .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .monthly-section .section-header h2 {
+        font-size: 20px;
+    }
+
+    .goal-card .goal-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .goal-card .goal-header > div {
+        align-self: flex-end;
+    }
+
+    .category-section .ant-divider-inner-text {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+}

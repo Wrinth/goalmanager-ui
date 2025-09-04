@@ -1,0 +1,88 @@
+/* 新增样式 */
+.goal-info {
+    margin-bottom: 24px;
+}
+
+.goal-info h3 {
+    margin-bottom: 12px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.monthly-goals-section {
+    margin-bottom: 24px;
+}
+
+.monthly-goals-section h4 {
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* 原有样式保持不变 */
+.review-modal .ant-modal-body {
+    padding: 24px;
+}
+
+.review-modal .ant-form-item {
+    margin-bottom: 20px;
+}
+
+.review-modal .ant-rate {
+    margin-right: 12px;
+}
+
+/* 在.review-modal中添加以下样式 */
+.review-modal .monthly-goals-section {
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.review-modal .monthly-goals-section h3 {
+    margin-bottom: 12px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.review-modal .monthly-goal-item {
+    width: 100%;
+    padding: 8px 0;
+}
+
+.review-modal .goal-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.review-modal .goal-description {
+    flex: 1;
+    margin-right: 12px;
+}
+
+.rating-text {
+    color: #faad14;
+    font-weight: 500;
+}
+
+.review-modal .ant-input-textarea-show-count::after {
+    margin-top: 4px;
+    font-size: 12px;
+}
+
+@media (max-width: 768px) {
+    .review-modal {
+        width: 95% !important;
+    }
+
+    .review-modal .monthly-goal-item {
+        flex-direction: column;
+    }
+
+    .review-modal .goal-info {
+        flex-direction: column;
+        align-items: flex-start;
+        margin-bottom: 12px;
+    }
+}

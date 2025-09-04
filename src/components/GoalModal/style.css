@@ -1,0 +1,11 @@
+.year-goal-modal .ant-modal-body {
+    padding: 24px;
+}
+
+.year-goal-modal .ant-form-item {
+    margin-bottom: 16px;
+}
+
+.year-goal-modal .ant-input-number {
+    width: 100%;
+}
