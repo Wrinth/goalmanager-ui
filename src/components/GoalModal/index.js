@@ -110,7 +110,7 @@ const GoalModal = ({
                     label="目标分类"
                     rules={[{ required: true, message: '请选择目标分类' }]}
                 >
-                    <Select placeholder="选择目标分类">
+                    <Select placeholder="选择目标分类" disabled>
                         {Object.entries(categories).map(([key, label]) => (
                             <Option key={key} value={key}>
                                 {label}

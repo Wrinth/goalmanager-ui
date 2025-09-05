@@ -1,130 +1,276 @@
 import React, { useState, useEffect } from 'react';
-import { Card, List, Button, Empty, Spin, Tag, DatePicker } from 'antd';
-import { PlusOutlined, CalendarOutlined } from '@ant-design/icons';
+import { Card, List, Button, Empty, Spin, Tag, DatePicker, Space, Divider, Progress, message } from 'antd';
+import { PlusOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { weeklyData, simulateApiCall, getCurrentWeek } from '../../utils/dataMock';
-import GoalCard from '../../components/GoalCard';
-// import ReviewModal from '../../components/ReviewModal';
+import { weeklyData, dailyData, simulateApiCall, getCurrentWeek } from '../../utils/dataMock';
+import { categories, categoryColors, statusMap } from '../../utils/constants';
+import GoalModal from '../../components/GoalModal';
+import ReviewModal from '../../components/ReviewModal';
 import './style.css';
 
 const WeeklySection = () => {
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedWeek, setSelectedWeek] = useState(getCurrentWeek());
-  const [reviewVisible, setReviewVisible] = useState(false);
-  const [selectedGoal, setSelectedGoal] = useState(null);
+    const [data, setData] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [modalVisible, setModalVisible] = useState(false);
+    const [modalLoading, setModalLoading] = useState(false);
+    const [selectedCategory, setSelectedCategory] = useState(null);
+    const [selectedWeek, setSelectedWeek] = useState(getCurrentWeek());
+    const [reviewModalVisible, setReviewModalVisible] = useState(false);
+    const [selectedGoal, setSelectedGoal] = useState(null);
+    const [editingGoal, setEditingGoal] = useState(null);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        // 过滤对应周的数据
-        const filteredData = weeklyData.filter(item =>
-          item.week === selectedWeek
-        );
-        const result = await simulateApiCall(filteredData);
-        setData(result);
-      } catch (error) {
-        console.error('数据加载失败', error);
-      } finally {
-        setLoading(false);
-      }
+    useEffect(() => {
+        const fetchData = async () => {
+            setLoading(true);
+            try {
+                // 过滤对应周的数据
+                const filteredData = weeklyData.filter(item =>
+                    dayjs(item.week).isSame(dayjs(selectedWeek), 'week')
+                );
+                const result = await simulateApiCall(filteredData);
+                setData(result);
+            } catch (error) {
+                console.error('数据加载失败', error);
+                message.error('数据加载失败');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, [selectedWeek]);
+
+    // 检查目标是否可编辑（当前或未来周）
+    const canEditGoal = (goalWeek) => {
+        return dayjs(goalWeek).isSame(dayjs(), 'week') || dayjs(goalWeek).isAfter(dayjs(), 'week');
     };
 
-    fetchData();
-  }, [selectedWeek]);
+    // 获取与周目标相关的日目标
+    const getRelatedDailyGoals = (weeklyPlanId) => {
+        return dailyData.filter(day =>
+            day.relatedWeeklyPlanId === weeklyPlanId
+        );
+    };
 
-  const handleReview = (goal) => {
-    setSelectedGoal(goal);
-    setReviewVisible(true);
-  };
+    // 检查是否可添加目标（当前或未来周）
+    const canAddGoals = dayjs(selectedWeek).isSame(dayjs(), 'week') || dayjs(selectedWeek).isAfter(dayjs(), 'week');
 
-  const handleSaveReview = (reviewData) => {
-    console.log('保存周度复盘:', reviewData);
-    setReviewVisible(false);
-  };
+    const handleAddGoal = (category) => {
+        setSelectedCategory(category);
+        setModalVisible(true);
+    };
 
-  const handleEdit = (goal) => {
-    console.log('编辑周度目标:', goal);
-  };
+    const handleEditGoal = (goal) => {
+        setSelectedCategory(goal.category);
+        setEditingGoal(goal);
+        setModalVisible(true);
+    };
 
-  const handleWeekChange = (date, dateString) => {
-    setSelectedWeek(dateString);
-  };
+    const handleModalSubmit = async (values) => {
+        setModalLoading(true);
+        try {
+            // 模拟API调用
+            await simulateApiCall(null, 1000);
 
-  if (loading) {
+            if (editingGoal) {
+                // 编辑现有目标
+                setData(prev => prev.map(item =>
+                    item.id === editingGoal.id ? { ...item, ...values } : item
+                ));
+                message.success('目标更新成功');
+            } else {
+                // 添加新目标
+                const newGoal = {
+                    id: Date.now(),
+                    weeklyPlanId: `WP-${dayjs(values.week).format('YYYYMMDD')}-${Date.now()}`,
+                    userId: "user-001",
+                    ...values,
+                    progress: 0,
+                    status: 'not_started',
+                    createdAt: new Date().toISOString().split('T')[0]
+                };
+
+                setData(prev => [...prev, newGoal]);
+                message.success('目标添加成功');
+            }
+
+            setModalVisible(false);
+            setEditingGoal(null);
+        } catch (error) {
+            message.error('操作目标失败');
+        } finally {
+            setModalLoading(false);
+        }
+    };
+
+    const handleModalCancel = () => {
+        setModalVisible(false);
+        setSelectedCategory(null);
+        setEditingGoal(null);
+    };
+
+    const handleViewReview = (goal) => {
+        setSelectedGoal(goal);
+        setReviewModalVisible(true);
+    };
+
+    const handleWeekChange = (date) => {
+        setSelectedWeek(dayjs(date).startOf('week').format('YYYY-MM-DD'));
+    };
+
+    // 格式化周显示
+    const formatWeek = (dateString) => {
+        const start = dayjs(dateString).startOf('week').format('MM/DD');
+        const end = dayjs(dateString).endOf('week').format('MM/DD');
+        return `${start} - ${end}`;
+    };
+
     return (
-      <div className="loading-container">
-        <Spin size="large" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="weekly-section">
-      <div className="section-header">
-        <h2>周度目标管理</h2>
-        <div className="header-actions">
-          <DatePicker
-            picker="week"
-            onChange={handleWeekChange}
-            value={dayjs(selectedWeek)}
-            style={{ marginRight: 16 }}
-          />
-          <Button type="primary" icon={<PlusOutlined />}>
-            新建周度目标
-          </Button>
-        </div>
-      </div>
-
-      {data.length === 0 ? (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description="暂无周度目标"
-        >
-          <Button type="primary">创建第一个周度目标</Button>
-        </Empty>
-      ) : (
-        <div className="weekly-groups">
-          <div className="week-group">
-            <div className="week-header">
-              <CalendarOutlined />
-              <span className="week-title">第 {selectedWeek} 周</span>
-              <Tag color="blue">{data.length} 个目标</Tag>
+        <div className="weekly-section">
+            <div className="section-header">
+                <h2>周度目标管理</h2>
+                <div className="header-actions">
+                    <DatePicker
+                        picker="week"
+                        onChange={handleWeekChange}
+                        value={dayjs(selectedWeek)}
+                        format={(value) => `第${dayjs(value).week()}周 (${formatWeek(selectedWeek)})`}
+                        style={{ width: 220 }}
+                    />
+                </div>
             </div>
 
-            <List
-              grid={{
-                gutter: 16,
-                xs: 1,
-                sm: 1,
-                md: 2,
-                lg: 2,
-                xl: 3,
-              }}
-              dataSource={data}
-              renderItem={(item) => (
-                <List.Item>
-                  <GoalCard
-                    goal={item}
-                    onEdit={handleEdit}
-                    onReview={handleReview}
-                  />
-                </List.Item>
-              )}
-            />
-          </div>
-        </div>
-      )}
+            {loading ? (
+                <div className="loading-container">
+                    <Spin size="large" />
+                </div>
+            ) : (
+                // 按类别分组展示
+                <div className="categories-container">
+                    {Object.entries(categories).map(([key, label]) => {
+                        const categoryData = data.filter(item => item.category === key);
+                        const categoryCount = categoryData.length;
 
-      {/*<ReviewModal*/}
-      {/*  visible={reviewVisible}*/}
-      {/*  onCancel={() => setReviewVisible(false)}*/}
-      {/*  onSave={handleSaveReview}*/}
-      {/*  goal={selectedGoal}*/}
-      {/*/>*/}
-    </div>
-  );
+                        return (
+                            <div key={key} className="category-section">
+                                <Divider orientation="left" orientationMargin={0}>
+                                    <Space>
+                                        <Tag color={categoryColors[key]}>{label}</Tag>
+                                        <span className="category-count">({categoryCount})</span>
+                                        {canAddGoals && (
+                                            <Button
+                                                type="dashed"
+                                                size="small"
+                                                icon={<PlusOutlined />}
+                                                onClick={() => handleAddGoal(key)}
+                                            >
+                                                添加目标
+                                            </Button>
+                                        )}
+                                    </Space>
+                                </Divider>
+
+                                {categoryData.length > 0 ? (
+                                    <List
+                                        dataSource={categoryData}
+                                        renderItem={item => (
+                                            <List.Item>
+                                                <Card className="goal-card">
+                                                    <div className="goal-header">
+                                                        <Space>
+                                                            {canEditGoal(item.week) && (
+                                                                <Button
+                                                                    icon={<EditOutlined />}
+                                                                    size="small"
+                                                                    onClick={() => handleEditGoal(item)}
+                                                                >
+                                                                    编辑
+                                                                </Button>
+                                                            )}
+                                                            <Button
+                                                                icon={<EyeOutlined />}
+                                                                size="small"
+                                                                onClick={() => handleViewReview(item)}
+                                                            >
+                                                                查看复盘
+                                                            </Button>
+                                                        </Space>
+                                                    </div>
+
+                                                    <p className="goal-description">{item.description}</p>
+
+                                                    <div className="progress-section">
+                                                        <Progress
+                                                            percent={item.progress}
+                                                            status={
+                                                                item.status === 'completed' ? 'success' :
+                                                                    item.status === 'abandoned' ? 'exception' : 'active'
+                                                            }
+                                                            strokeColor={statusMap[item.status].color}
+                                                        />
+                                                        <span className="progress-text">{item.progress}% 完成</span>
+                                                    </div>
+
+                                                    <div className="goal-footer">
+                                                        <span>目标值: {item.targetValue}</span>
+                                                        <Tag color={statusMap[item.status].color}>
+                                                            {statusMap[item.status].text}
+                                                        </Tag>
+                                                    </div>
+                                                </Card>
+                                            </List.Item>
+                                        )}
+                                    />
+                                ) : (
+                                    <div className="empty-category">
+                                        <Empty
+                                            image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                            description={
+                                                canAddGoals
+                                                    ? `暂无${label}目标，请添加`
+                                                    : `${formatWeek(selectedWeek)}周${label}目标已关闭添加`
+                                            }
+                                        >
+                                            {canAddGoals && (
+                                                <Button
+                                                    type="primary"
+                                                    icon={<PlusOutlined />}
+                                                    onClick={() => handleAddGoal(key)}
+                                                >
+                                                    添加{label}目标
+                                                </Button>
+                                            )}
+                                        </Empty>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
+
+            <GoalModal
+                visible={modalVisible}
+                onCancel={handleModalCancel}
+                onSubmit={handleModalSubmit}
+                loading={modalLoading}
+                timeUnit="week"
+                initialValues={editingGoal || {
+                    category: selectedCategory,
+                    week: selectedWeek
+                }}
+                isEditing={!!editingGoal}
+            />
+
+            <ReviewModal
+                visible={reviewModalVisible}
+                onCancel={() => setReviewModalVisible(false)}
+                goal={selectedGoal}
+                // 传入相关日目标数据
+                relatedGoals={selectedGoal ? getRelatedDailyGoals(selectedGoal.weeklyPlanId) : []}
+            />
+        </div>
+    );
 };
 
 export default WeeklySection;

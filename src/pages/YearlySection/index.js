@@ -260,7 +260,7 @@ const YearlySection = () => {
                 onCancel={() => setReviewModalVisible(false)}
                 goal={selectedGoal}
                 // 传入相关月目标数据
-                monthlyGoals={selectedGoal ? getRelatedMonthlyGoals(selectedGoal.yearlyGoalId) : []}
+                relatedGoals={selectedGoal ? getRelatedMonthlyGoals(selectedGoal.yearlyGoalId) : []}
             />
         </div>
     );

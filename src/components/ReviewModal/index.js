@@ -10,7 +10,7 @@ const ReviewModal = ({
                          onCancel,
                          onSave,
                          goal,
-                         monthlyGoals = [], // 新增月目标数据
+                         relatedGoals = [], // 新增月目标数据
                          loading = false
 }) => {
   const [form] = Form.useForm();
@@ -61,11 +61,10 @@ const ReviewModal = ({
       width={800}
       className="review-modal"
     >
-        {/* 月目标列表 */}
-        <div className="monthly-goals-section">
-            <h3>相关月度计划</h3>
+        <div className="related-goals-section">
+            <h3>相关计划</h3>
             <List
-                dataSource={monthlyGoals}
+                dataSource={relatedGoals}
                 renderItem={item => (
                     <List.Item>
                         <div className="monthly-goal-item">
@@ -75,15 +74,17 @@ const ReviewModal = ({
                                     {item.status === 'completed' ? '已完成' : '进行中'}
                                 </Tag>
                             </div>
-                            <Progress
-                                percent={item.progress}
-                                status={item.progress === 100 ? 'success' : 'active'}
-                                size="small"
-                            />
+                            {item.progress != null &&
+                                <Progress
+                                    percent={item.progress}
+                                    status={item.progress === 100 ? 'success' : 'active'}
+                                    size="small"
+                                />
+                            }
                         </div>
                     </List.Item>
                 )}
-                locale={{ emptyText: '暂无相关月度计划' }}
+                locale={{ emptyText: '暂无相关计划' }}
             />
         </div>
       <Form

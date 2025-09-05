@@ -1,129 +1,268 @@
 import React, { useState, useEffect } from 'react';
-import { Card, List, Button, Empty, Spin, DatePicker, Tag } from 'antd';
-import { PlusOutlined, CalendarOutlined } from '@ant-design/icons';
+import { Card, List, Button, Empty, Spin, Tag, DatePicker, Space, Divider, Progress, message } from 'antd';
+import { PlusOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { dailyData, simulateApiCall, getCurrentDate } from '../../utils/dataMock';
-import GoalCard from '../../components/GoalCard';
-// import ReviewModal from '../../components/ReviewModal';
+import { dailyData, weeklyData, simulateApiCall, getCurrentDate } from '../../utils/dataMock';
+import { categories, categoryColors, statusMap } from '../../utils/constants';
+import GoalModal from '../../components/GoalModal';
+import ReviewModal from '../../components/ReviewModal';
 import './style.css';
 
 const DailySection = () => {
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedDate, setSelectedDate] = useState(getCurrentDate());
-  const [reviewVisible, setReviewVisible] = useState(false);
-  const [selectedGoal, setSelectedGoal] = useState(null);
+    const [data, setData] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [modalVisible, setModalVisible] = useState(false);
+    const [modalLoading, setModalLoading] = useState(false);
+    const [selectedCategory, setSelectedCategory] = useState(null);
+    const [selectedDate, setSelectedDate] = useState(getCurrentDate());
+    const [reviewModalVisible, setReviewModalVisible] = useState(false);
+    const [selectedGoal, setSelectedGoal] = useState(null);
+    const [editingGoal, setEditingGoal] = useState(null);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        // 过滤对应日期的数据
-        const filteredData = dailyData.filter(item => 
-          item.date === selectedDate
-        );
-        const result = await simulateApiCall(filteredData);
-        setData(result);
-      } catch (error) {
-        console.error('数据加载失败', error);
-      } finally {
-        setLoading(false);
-      }
+    useEffect(() => {
+        const fetchData = async () => {
+            setLoading(true);
+            try {
+                // 过滤对应日期的数据
+                const filteredData = dailyData.filter(item =>
+                    item.date === selectedDate
+                );
+                const result = await simulateApiCall(filteredData);
+                setData(result);
+            } catch (error) {
+                console.error('数据加载失败', error);
+                message.error('数据加载失败');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, [selectedDate]);
+
+    // 检查目标是否可编辑（当天或未来日期）
+    const canEditGoal = (goalDate) => {
+        return dayjs(goalDate).isSame(dayjs(), 'day') || dayjs(goalDate).isAfter(dayjs(), 'day');
     };
 
-    fetchData();
-  }, [selectedDate]);
+    // 获取与日目标相关的周目标
+    const getRelatedWeeklyGoals = (dailyPlanId) => {
+        const dailyGoal = dailyData.find(item => item.dailyPlanId === dailyPlanId);
+        if (!dailyGoal) return [];
 
-  const handleReview = (goal) => {
-    setSelectedGoal(goal);
-    setReviewVisible(true);
-  };
+        return weeklyData.filter(week =>
+            week.weeklyPlanId === dailyGoal.relatedWeeklyPlanId
+        );
+    };
 
-  const handleSaveReview = (reviewData) => {
-    console.log('保存当日复盘:', reviewData);
-    setReviewVisible(false);
-  };
+    // 检查是否可添加目标（当天或未来日期）
+    const canAddGoals = dayjs(selectedDate).isSame(dayjs(), 'day') || dayjs(selectedDate).isAfter(dayjs(), 'day');
 
-  const handleEdit = (goal) => {
-    console.log('编辑当日目标:', goal);
-  };
+    const handleAddGoal = (category) => {
+        setSelectedCategory(category);
+        setModalVisible(true);
+    };
 
-  const handleDateChange = (date, dateString) => {
-    setSelectedDate(dateString);
-  };
+    const handleEditGoal = (goal) => {
+        setSelectedCategory(goal.category);
+        setEditingGoal(goal);
+        setModalVisible(true);
+    };
 
-  if (loading) {
+    const handleModalSubmit = async (values) => {
+        setModalLoading(true);
+        try {
+            // 模拟API调用
+            await simulateApiCall(null, 1000);
+
+            if (editingGoal) {
+                // 编辑现有目标
+                setData(prev => prev.map(item =>
+                    item.id === editingGoal.id ? { ...item, ...values } : item
+                ));
+                message.success('目标更新成功');
+            } else {
+                // 添加新目标
+                const newGoal = {
+                    id: Date.now(),
+                    dailyPlanId: `DP-${values.date}-${Date.now()}`,
+                    userId: "user-001",
+                    ...values,
+                    progress: 0,
+                    status: 'not_started',
+                    createdAt: new Date().toISOString().split('T')[0]
+                };
+
+                setData(prev => [...prev, newGoal]);
+                message.success('目标添加成功');
+            }
+
+            setModalVisible(false);
+            setEditingGoal(null);
+        } catch (error) {
+            message.error('操作目标失败');
+        } finally {
+            setModalLoading(false);
+        }
+    };
+
+    const handleModalCancel = () => {
+        setModalVisible(false);
+        setSelectedCategory(null);
+        setEditingGoal(null);
+    };
+
+    const handleViewReview = (goal) => {
+        setSelectedGoal(goal);
+        setReviewModalVisible(true);
+    };
+
+    const handleDateChange = (date, dateString) => {
+        setSelectedDate(dateString);
+    };
+
     return (
-      <div className="loading-container">
-        <Spin size="large" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="daily-section">
-      <div className="section-header">
-        <h2>当日目标管理</h2>
-        <div className="header-actions">
-          <DatePicker
-            value={dayjs(selectedDate)}
-            onChange={handleDateChange}
-            style={{ marginRight: 16 }}
-          />
-          <Button type="primary" icon={<PlusOutlined />}>
-            新建当日目标
-          </Button>
-        </div>
-      </div>
-
-      {data.length === 0 ? (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description="暂无当日目标"
-        >
-          <Button type="primary">创建第一个当日目标</Button>
-        </Empty>
-      ) : (
-        <div className="daily-groups">
-          <div className="day-group">
-            <div className="day-header">
-              <CalendarOutlined />
-              <span className="day-title">{selectedDate}</span>
-              <Tag color="blue">{data.length} 个目标</Tag>
+        <div className="daily-section">
+            <div className="section-header">
+                <h2>每日目标管理</h2>
+                <div className="header-actions">
+                    <DatePicker
+                        onChange={handleDateChange}
+                        value={dayjs(selectedDate)}
+                        style={{ width: 200 }}
+                    />
+                </div>
             </div>
-            
-            <List
-              grid={{
-                gutter: 16,
-                xs: 1,
-                sm: 1,
-                md: 2,
-                lg: 3,
-              }}
-              dataSource={data}
-              renderItem={(item) => (
-                <List.Item>
-                  <GoalCard
-                    goal={item}
-                    onEdit={handleEdit}
-                    onReview={handleReview}
-                    showActions={item.status !== 'completed'}
-                  />
-                </List.Item>
-              )}
-            />
-          </div>
-        </div>
-      )}
 
-      {/*<ReviewModal*/}
-      {/*  visible={reviewVisible}*/}
-      {/*  onCancel={() => setReviewVisible(false)}*/}
-      {/*  onSave={handleSaveReview}*/}
-      {/*  goal={selectedGoal}*/}
-      {/*/>*/}
-    </div>
-  );
+            {loading ? (
+                <div className="loading-container">
+                    <Spin size="large" />
+                </div>
+            ) : (
+                // 按类别分组展示
+                <div className="categories-container">
+                    {Object.entries(categories).map(([key, label]) => {
+                        const categoryData = data.filter(item => item.category === key);
+                        const categoryCount = categoryData.length;
+
+                        return (
+                            <div key={key} className="category-section">
+                                <Divider orientation="left" orientationMargin={0}>
+                                    <Space>
+                                        <Tag color={categoryColors[key]}>{label}</Tag>
+                                        <span className="category-count">({categoryCount})</span>
+                                        {canAddGoals && (
+                                            <Button
+                                                type="dashed"
+                                                size="small"
+                                                icon={<PlusOutlined />}
+                                                onClick={() => handleAddGoal(key)}
+                                            >
+                                                添加任务
+                                            </Button>
+                                        )}
+                                    </Space>
+                                </Divider>
+
+                                {categoryData.length > 0 ? (
+                                    <List
+                                        dataSource={categoryData}
+                                        renderItem={item => (
+                                            <List.Item>
+                                                <Card className="goal-card">
+                                                    <div className="goal-header">
+                                                        <Space>
+                                                            {canEditGoal(item.date) && (
+                                                                <Button
+                                                                    icon={<EditOutlined />}
+                                                                    size="small"
+                                                                    onClick={() => handleEditGoal(item)}
+                                                                >
+                                                                    编辑
+                                                                </Button>
+                                                            )}
+                                                            <Button
+                                                                icon={<EyeOutlined />}
+                                                                size="small"
+                                                                onClick={() => handleViewReview(item)}
+                                                            >
+                                                                查看复盘
+                                                            </Button>
+                                                        </Space>
+                                                    </div>
+
+                                                    <p className="goal-description">{item.description}</p>
+
+                                                    <div className="progress-section">
+                                                        <Progress
+                                                            percent={item.progress}
+                                                            status={
+                                                                item.status === 'completed' ? 'success' :
+                                                                    item.status === 'abandoned' ? 'exception' : 'active'
+                                                            }
+                                                            strokeColor={statusMap[item.status].color}
+                                                            format={percent => `${percent}%`}
+                                                        />
+                                                    </div>
+
+                                                    <div className="goal-footer">
+                                                        <span>目标值: {item.targetValue}</span>
+                                                        <Tag color={statusMap[item.status].color}>
+                                                            {statusMap[item.status].text}
+                                                        </Tag>
+                                                    </div>
+                                                </Card>
+                                            </List.Item>
+                                        )}
+                                    />
+                                ) : (
+                                    <div className="empty-category">
+                                        <Empty
+                                            image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                            description={
+                                                canAddGoals
+                                                    ? `暂无${label}任务，请添加`
+                                                    : `${dayjs(selectedDate).format('YYYY-MM-DD')}日${label}任务已关闭添加`
+                                            }
+                                        >
+                                            {canAddGoals && (
+                                                <Button
+                                                    type="primary"
+                                                    icon={<PlusOutlined />}
+                                                    onClick={() => handleAddGoal(key)}
+                                                >
+                                                    添加{label}任务
+                                                </Button>
+                                            )}
+                                        </Empty>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
+
+            <GoalModal
+                visible={modalVisible}
+                onCancel={handleModalCancel}
+                onSubmit={handleModalSubmit}
+                loading={modalLoading}
+                timeUnit="day"
+                initialValues={editingGoal || {
+                    category: selectedCategory,
+                    date: selectedDate
+                }}
+                isEditing={!!editingGoal}
+            />
+
+            <ReviewModal
+                visible={reviewModalVisible}
+                onCancel={() => setReviewModalVisible(false)}
+                goal={selectedGoal}
+            />
+        </div>
+    );
 };
 
 export default DailySection;

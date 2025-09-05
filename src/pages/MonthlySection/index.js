@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, List, Button, Empty, Spin, Tag, DatePicker, Space, Divider, Progress, message } from 'antd';
 import { PlusOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { monthlyData, simulateApiCall, getCurrentMonth } from '../../utils/dataMock';
+import { monthlyData, weeklyData, simulateApiCall, getCurrentMonth } from '../../utils/dataMock';
 import { categories, categoryColors, statusMap } from '../../utils/constants';
 import GoalModal from '../../components/GoalModal';
 import ReviewModal from '../../components/ReviewModal';
@@ -43,6 +43,13 @@ const MonthlySection = () => {
     // 检查目标是否可编辑（当前或未来月份）
     const canEditGoal = (goalMonth) => {
         return dayjs(goalMonth).isSame(dayjs(), 'month') || dayjs(goalMonth).isAfter(dayjs(), 'month');
+    };
+
+    // 获取与月目标相关的月目标
+    const getRelatedWeeklyGoals = (monthlyPlanId) => {
+        return weeklyData.filter(week =>
+            week.relatedMonthlyPlanId=== monthlyPlanId
+        );
     };
 
     // 检查是否可添加目标（当前或未来月份）
@@ -251,6 +258,8 @@ const MonthlySection = () => {
                 visible={reviewModalVisible}
                 onCancel={() => setReviewModalVisible(false)}
                 goal={selectedGoal}
+                // 传入相关月目标数据
+                relatedGoals={selectedGoal ? getRelatedWeeklyGoals(selectedGoal.monthlyPlanId) : []}
             />
         </div>
     );
