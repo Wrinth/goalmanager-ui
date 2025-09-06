@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { Layout, Tabs } from 'antd';
 import LoginPage from './pages/LoginPage';
 import UserProfile from './pages/UserProfile';
+import WelcomePage from './pages/WelcomePage';
 import YearlySection from './pages/YearlySection';
 import MonthlySection from './pages/MonthlySection';
 import WeeklySection from './pages/WeeklySection';
@@ -46,21 +47,25 @@ function App() {
         <Router>
             <Routes>
                 <Route
+                    path="/welcome"
+                    element={<WelcomePage />}
+                />
+                <Route
                     path="/login"
                     element={!isAuthenticated ?
-                        <LoginPage onLogin={handleLogin} /> :
+                        <LoginPage
+                            onLogin={handleLogin}
+                        /> :
                         <Navigate to="/" replace />
                     }
                 />
-
                 <Route
                     path="/*"
                     element={isAuthenticated ?
                         <MainAppLayout userInfo={userInfo} onLogout={handleLogout} /> :
-                        <Navigate to="/login" replace />
+                        <Navigate to="/welcome" replace />
                     }
                 />
-
                 <Route
                     path="/user/profile"
                     element={isAuthenticated ?

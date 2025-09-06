@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Form, Input, Button, message } from 'antd';
-import { UserOutlined, LockOutlined } from '@ant-design/icons';
+import { UserOutlined, LockOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import './style.css';
 
 const LoginPage = ({ onLogin }) => {
+    const navigate = useNavigate();
     const [isRegistering, setIsRegistering] = useState(false);
+
+    const handleBack = () => {
+        // 直接在组件内部导航
+        navigate('/welcome');
+    };
 
     const onFinish = (values) => {
         // 实际项目中这里调用API，現在先模拟用户数据
@@ -26,6 +33,23 @@ const LoginPage = ({ onLogin }) => {
 
     return (
         <div className="login-container">
+            <div className="login-header">
+                <Button
+                    type="text"
+                    icon={<ArrowLeftOutlined />}
+                    onClick={handleBack}
+                    className="back-button"
+                >
+                    返回首页
+                </Button>
+                <div className="logo-container">
+                    <div className="logo-circle">
+                        <span className="logo-text">GM</span>
+                    </div>
+                    <h1 className="app-title">Goal Manager</h1>
+                </div>
+            </div>
+
             <Form
                 name="login_form"
                 initialValues={{ remember: true }}
@@ -39,7 +63,11 @@ const LoginPage = ({ onLogin }) => {
                         name="username"
                         rules={[{ required: true, message: '请输入用户名!' }]}
                     >
-                        <Input prefix={<UserOutlined />} placeholder="用户名" />
+                        <Input
+                            prefix={<UserOutlined className="input-icon" />}
+                            placeholder="用户名"
+                            className="custom-input"
+                        />
                     </Form.Item>
                 )}
 
@@ -50,14 +78,22 @@ const LoginPage = ({ onLogin }) => {
                         { type: 'email', message: '邮箱格式不正确' }
                     ]}
                 >
-                    <Input prefix={<UserOutlined />} placeholder="邮箱" />
+                    <Input
+                        prefix={<UserOutlined className="input-icon" />}
+                        placeholder="邮箱"
+                        className="custom-input"
+                    />
                 </Form.Item>
 
                 <Form.Item
                     name="password"
                     rules={[{ required: true, message: '请输入密码!' }]}
                 >
-                    <Input.Password prefix={<LockOutlined />} placeholder="密码" />
+                    <Input.Password
+                        prefix={<LockOutlined className="input-icon" />}
+                        placeholder="密码"
+                        className="custom-input"
+                    />
                 </Form.Item>
 
                 {isRegistering && (
@@ -76,15 +112,28 @@ const LoginPage = ({ onLogin }) => {
                             }),
                         ]}
                     >
-                        <Input.Password prefix={<LockOutlined />} placeholder="确认密码" />
+                        <Input.Password
+                            prefix={<LockOutlined className="input-icon" />}
+                            placeholder="确认密码"
+                            className="custom-input"
+                        />
                     </Form.Item>
                 )}
 
                 <Form.Item>
-                    <Button type="primary" htmlType="submit" block>
+                    <Button
+                        type="primary"
+                        htmlType="submit"
+                        block
+                        className="submit-button"
+                    >
                         {isRegistering ? '注册' : '登录'}
                     </Button>
-                    <Button type="link" onClick={() => setIsRegistering(!isRegistering)}>
+                    <Button
+                        type="link"
+                        onClick={() => setIsRegistering(!isRegistering)}
+                        className="toggle-button"
+                    >
                         {isRegistering ? '已有账号? 去登录' : '没有账号? 立即注册'}
                     </Button>
                 </Form.Item>

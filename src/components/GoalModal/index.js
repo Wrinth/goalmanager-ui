@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { PlusOutlined } from '@ant-design/icons';
-import { Modal, Form, Input, InputNumber, Select, Button, Space, message, DatePicker } from 'antd';
-import moment from 'moment';
+import { Modal, Form, Input, InputNumber, Select, Button, Space, message } from 'antd';
 import { categories, goalDescriptions, timeUnits } from '../../utils/constants';
 
 const { Option } = Select;
