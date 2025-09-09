@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Card, List, Button, Empty, Spin, Tag, DatePicker, Space, Divider, Progress, message } from 'antd';
 import { PlusOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { dailyData, weeklyData, simulateApiCall, getCurrentDate } from '../../utils/dataMock';
 import { categories, categoryColors, statusMap } from '../../utils/constants';
+import { dailyData, weeklyData, simulateApiCall, getCurrentDate } from '../../utils/dataMock';
+import { getWeekRange } from '../../utils/dateUtils';
 import GoalModal from '../../components/GoalModal';
 import ReviewModal from '../../components/ReviewModal';
 import './style.css';
@@ -45,14 +46,15 @@ const DailySection = () => {
         return dayjs(goalDate).isSame(dayjs(), 'day') || dayjs(goalDate).isAfter(dayjs(), 'day');
     };
 
-    // 获取与日目标相关的周目标
-    const getRelatedWeeklyGoals = (dailyPlanId) => {
-        const dailyGoal = dailyData.find(item => item.dailyPlanId === dailyPlanId);
-        if (!dailyGoal) return [];
+    // 根据日计划日期获取关联的周计划
+    const getRelatedWeeklyGoalsByDailyPlanDate = (dailyDate) => {
+        const dailyDateObj = new Date(dailyDate);
+        const weekRange = getWeekRange(dailyDate);
 
-        return weeklyData.filter(week =>
-            week.weeklyPlanId === dailyGoal.relatedWeeklyPlanId
-        );
+        return weeklyData.filter(week => {
+            const weekDate = new Date(week.week);
+            return weekDate >= weekRange.start && weekDate <= weekRange.end;
+        });
     };
 
     // 检查是否可添加目标（当天或未来日期）
@@ -193,6 +195,13 @@ const DailySection = () => {
 
                                                     <p className="goal-description">{item.description}</p>
 
+                                                    {item.descriptionDetail && (
+                                                        <div className="goal-detail">
+                                                            <Divider style={{ margin: '8px 0' }} />
+                                                            <p className="detail-content">{item.descriptionDetail}</p>
+                                                        </div>
+                                                    )}
+
                                                     <div className="progress-section">
                                                         <Progress
                                                             percent={item.progress}
@@ -249,6 +258,7 @@ const DailySection = () => {
                 onSubmit={handleModalSubmit}
                 loading={modalLoading}
                 timeUnit="day"
+                parentGoals={getRelatedWeeklyGoalsByDailyPlanDate(selectedDate)}
                 initialValues={editingGoal || {
                     category: selectedCategory,
                     date: selectedDate

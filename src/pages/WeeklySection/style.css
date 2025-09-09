@@ -26,3 +26,60 @@
 }
 
 /* 其他样式继承自通用样式 */
+.goal-card .goal-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #262626;
+}
+
+.goal-card .goal-description {
+    color: #595959;
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+.goal-card .goal-detail {
+    margin-top: 12px;
+}
+
+.goal-card .goal-detail .detail-content {
+    color: #595959;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .weekly-section .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .weekly-section .section-header h2 {
+        font-size: 20px;
+    }
+
+    .goal-card .goal-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .goal-card .goal-header > div {
+        align-self: flex-end;
+    }
+
+    .goal-card .goal-detail .detail-content {
+        font-size: 12px;
+    }
+
+    .category-section .ant-divider-inner-text {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+}

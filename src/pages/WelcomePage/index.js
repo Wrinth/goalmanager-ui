@@ -88,7 +88,8 @@ const WelcomePage = () => {
             {/* 顶部横幅 */}
             <section className="welcome-hero">
                 <div className="hero-content">
-                    <RocketOutlined className="hero-icon" />
+                    {/*<RocketOutlined className="hero-icon" />*/}
+                    <img src="/logo-body.png" alt="Goal Manager Logo" className="hero-logo" />
                     <Title level={1} className="hero-title">
                         欢迎来到 Goal Manager
                     </Title>

@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Card, List, Button, Empty, Spin, Tag, DatePicker, Space, Divider, Progress, message } from 'antd';
 import { PlusOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { monthlyData, weeklyData, simulateApiCall, getCurrentMonth } from '../../utils/dataMock';
 import { categories, categoryColors, statusMap } from '../../utils/constants';
+import { yearlyData, monthlyData, weeklyData, simulateApiCall, getCurrentMonth } from '../../utils/dataMock';
+import { getYearRange } from '../../utils/dateUtils';
 import GoalModal from '../../components/GoalModal';
 import ReviewModal from '../../components/ReviewModal';
 import './style.css';
@@ -46,10 +47,21 @@ const MonthlySection = () => {
     };
 
     // 获取与月目标相关的月目标
-    const getRelatedWeeklyGoals = (monthlyPlanId) => {
+    const getRelatedWeeklyGoalsByMonthlyPlanId = (monthlyPlanId) => {
         return weeklyData.filter(week =>
             week.relatedMonthlyPlanId=== monthlyPlanId
         );
+    };
+
+    // 根据月计划日期获取关联的年计划
+    const getRelatedYearlyGoalsByMonthPlanDate = (monthlyDate) => {
+        const monthlyDateObj = new Date(monthlyDate);
+        const year = monthlyDateObj.getFullYear();
+        const yearRange = getYearRange(year);
+
+        return yearlyData.filter(yearGoal => {
+            return yearGoal.year === year;
+        });
     };
 
     // 检查是否可添加目标（当前或未来月份）
@@ -191,6 +203,13 @@ const MonthlySection = () => {
 
                                                     <p className="goal-description">{item.description}</p>
 
+                                                    {item.descriptionDetail && (
+                                                        <div className="goal-detail">
+                                                            <Divider style={{ margin: '8px 0' }} />
+                                                            <p className="detail-content">{item.descriptionDetail}</p>
+                                                        </div>
+                                                    )}
+
                                                     <div className="progress-section">
                                                         <Progress
                                                             percent={item.progress}
@@ -247,6 +266,7 @@ const MonthlySection = () => {
                 onSubmit={handleModalSubmit}
                 loading={modalLoading}
                 timeUnit="month"
+                parentGoals={getRelatedYearlyGoalsByMonthPlanDate(selectedMonth)}
                 initialValues={editingGoal || {
                     category: selectedCategory,
                     month: selectedMonth
@@ -259,7 +279,7 @@ const MonthlySection = () => {
                 onCancel={() => setReviewModalVisible(false)}
                 goal={selectedGoal}
                 // 传入相关月目标数据
-                relatedGoals={selectedGoal ? getRelatedWeeklyGoals(selectedGoal.monthlyPlanId) : []}
+                relatedGoals={selectedGoal ? getRelatedWeeklyGoalsByMonthlyPlanId(selectedGoal.monthlyPlanId) : []}
             />
         </div>
     );

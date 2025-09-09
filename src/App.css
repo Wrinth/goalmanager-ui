@@ -5,6 +5,11 @@
     padding: 0 24px;
 }
 
+.header-logo {
+    height: 40px; /* 根据你的logo实际比例调整 */
+    margin-right: 16px;
+}
+
 .user-actions {
     display: flex;
     align-items: center;

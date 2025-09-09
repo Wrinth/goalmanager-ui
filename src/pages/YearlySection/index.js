@@ -192,6 +192,13 @@ const YearlySection = () => {
 
                                                     <p className="goal-description">{item.description}</p>
 
+                                                    {item.descriptionDetail && (
+                                                        <div className="goal-detail">
+                                                            <Divider style={{ margin: '8px 0' }} />
+                                                            <p className="detail-content">{item.descriptionDetail}</p>
+                                                        </div>
+                                                    )}
+
                                                     <div className="progress-section">
                                                         <Progress
                                                             percent={item.progress}

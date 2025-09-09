@@ -1,34 +1,54 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Form, Input, Button, message } from 'antd';
+import { Form, Input, Button } from 'antd';
 import { UserOutlined, LockOutlined, ArrowLeftOutlined } from '@ant-design/icons';
+import { useMessage } from '../../contexts/MessageContext';
+import { signup, login } from '../../api/goalmanager.js'; // 导入API方法
 import './style.css';
 
 const LoginPage = ({ onLogin }) => {
     const navigate = useNavigate();
     const [isRegistering, setIsRegistering] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const { addMessage } = useMessage();
 
     const handleBack = () => {
         // 直接在组件内部导航
         navigate('/welcome');
     };
 
-    const onFinish = (values) => {
-        // 实际项目中这里调用API，現在先模拟用户数据
-        const userData = {
-            id: 1001,
-            user_id: 'user_' + Math.floor(Math.random() * 1000),
-            username: values.username || values.email.split('@')[0],
-            email: values.email,
-            password_hash: '', // 实际项目中不返回密码
-            avatar_url: null,
-            status: 'active',
-            last_login_at: new Date().toISOString(),
-            created_at: '2023-01-01T00:00:00Z',
-            updated_at: new Date().toISOString()
-        };
-        message.success(`${isRegistering ? '注册' : '登录'}成功!`);
-        onLogin(userData); // 认证成功后回调
+    const onFinish = async (values) => {
+        setLoading(true);
+        try {
+            if (isRegistering) {
+                // 调用注册API
+                const userData = await signup({
+                    email: values.email,
+                    password: values.password,
+                    username: values.username,
+                    // 以下是可选的用户属性（实际项目中应由表单收集）
+                    interests: [],
+                    hobbies: [],
+                    strengths: []
+                });
+                addMessage('注册成功!', 'success');
+                onLogin(userData);
+            } else {
+                // 调用登录API
+                const userData = await login({
+                    email: values.email,
+                    password: values.password
+                });
+                addMessage('登录成功!', 'success');
+                onLogin(userData);
+            }
+        } catch (error) {
+            let errorMessage = error || '请求失败，请重试';
+
+            addMessage(`${isRegistering ? '注册' : '登录'}失败: ${errorMessage}`, 'error', 5000);
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -126,6 +146,7 @@ const LoginPage = ({ onLogin }) => {
                         htmlType="submit"
                         block
                         className="submit-button"
+                        loading={loading} // 添加加载状态
                     >
                         {isRegistering ? '注册' : '登录'}
                     </Button>

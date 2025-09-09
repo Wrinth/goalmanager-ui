@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Card, List, Button, Empty, Spin, Tag, DatePicker, Space, Divider, Progress, message } from 'antd';
 import { PlusOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { weeklyData, dailyData, simulateApiCall, getCurrentWeek } from '../../utils/dataMock';
 import { categories, categoryColors, statusMap } from '../../utils/constants';
+import { monthlyData, weeklyData, dailyData, simulateApiCall, getCurrentWeek } from '../../utils/dataMock';
+import { getMonthRange } from '../../utils/dateUtils';
 import GoalModal from '../../components/GoalModal';
 import ReviewModal from '../../components/ReviewModal';
 import './style.css';
@@ -46,10 +47,21 @@ const WeeklySection = () => {
     };
 
     // 获取与周目标相关的日目标
-    const getRelatedDailyGoals = (weeklyPlanId) => {
+    const getRelatedDailyGoalsByWeeklyPlanId = (weeklyPlanId) => {
         return dailyData.filter(day =>
             day.relatedWeeklyPlanId === weeklyPlanId
         );
+    };
+
+    // 根据周计划日期获取关联的月计划
+    const getRelatedMonthlyGoalsByWeeklyPlanDate = (weeklyDate) => {
+        const weeklyDateObj = new Date(weeklyDate);
+        const monthRange = getMonthRange(weeklyDate);
+
+        return monthlyData.filter(month => {
+            const monthDate = new Date(month.month);
+            return monthDate >= monthRange.start && monthDate <= monthRange.end;
+        });
     };
 
     // 检查是否可添加目标（当前或未来周）
@@ -199,6 +211,13 @@ const WeeklySection = () => {
 
                                                     <p className="goal-description">{item.description}</p>
 
+                                                    {item.descriptionDetail && (
+                                                        <div className="goal-detail">
+                                                            <Divider style={{ margin: '8px 0' }} />
+                                                            <p className="detail-content">{item.descriptionDetail}</p>
+                                                        </div>
+                                                    )}
+
                                                     <div className="progress-section">
                                                         <Progress
                                                             percent={item.progress}
@@ -255,6 +274,7 @@ const WeeklySection = () => {
                 onSubmit={handleModalSubmit}
                 loading={modalLoading}
                 timeUnit="week"
+                parentGoals={getRelatedMonthlyGoalsByWeeklyPlanDate(selectedWeek)}
                 initialValues={editingGoal || {
                     category: selectedCategory,
                     week: selectedWeek
@@ -267,7 +287,7 @@ const WeeklySection = () => {
                 onCancel={() => setReviewModalVisible(false)}
                 goal={selectedGoal}
                 // 传入相关日目标数据
-                relatedGoals={selectedGoal ? getRelatedDailyGoals(selectedGoal.weeklyPlanId) : []}
+                relatedGoals={selectedGoal ? getRelatedDailyGoalsByWeeklyPlanId(selectedGoal.weeklyPlanId) : []}
             />
         </div>
     );

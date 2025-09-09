@@ -1,34 +1,78 @@
 .user-profile-container {
-    max-width: 800px;
+    max-width: 900px;
     margin: 0 auto;
     padding: 24px;
 }
 
 .profile-card {
     margin-top: 24px;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
 }
 
 .avatar-section {
-    text-align: center;
-    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+    border-bottom: 1px solid #f0f0f0;
+    margin-left: 24px;
+    margin-right: 24px;
+}
+
+.profile-avatar {
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.user-basic-info {
+    margin-left: 24px;
+}
+
+.username {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #1890ff;
+}
+
+.occupation {
+    font-size: 16px;
+    color: #595959;
+    display: flex;
+    align-items: center;
 }
 
 .avatar-hint {
     margin-top: 8px;
-    color: #888;
+    color: #8c8c8c;
     font-size: 12px;
+    text-align: center;
+}
+
+.section-title {
+    font-size: 18px;
+    color: #1890ff;
+    border-left: 4px solid #1890ff;
+    padding-left: 12px;
+    margin: 24px 0 16px;
+    display: flex;
+    align-items: center;
+}
+
+.detail-section {
+    padding: 0 24px 16px;
 }
 
 .user-info {
-    display: flex;
-    align-items: center;
     padding: 8px 0;
 }
 
 .user-info .ant-descriptions-item-label {
-    min-width: 80px;
+    min-width: 100px;
+    font-weight: 500;
+    color: #595959;
 }
 
 .info-icon {
@@ -39,8 +83,8 @@
 
 .status-dot {
     display: inline-block;
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     margin-right: 8px;
 }
@@ -54,12 +98,157 @@
 }
 
 .edit-button {
-    margin-top: 16px;
+    margin: 24px auto;
+    display: block;
+    width: 200px;
+    height: 40px;
+    font-weight: 500;
 }
 
 .back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #1890ff !important;
+    border: 1px solid #d9d9d9 !important;
+    border-radius: 6px !important;
+    padding: 6px 16px 6px 12px !important;
+    height: 32px !important;
+    font-weight: 500;
+    background-color: #fff !important;
+    transition: all 0.2s cubic-bezier(0.645, 0.045, 0.355, 1) !important;
     margin-bottom: 16px;
-    padding-left: 0;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+    position: relative;
+}
+
+.back-button:hover {
+    color: #40a9ff !important;
+    border-color: #40a9ff !important;
+    background-color: #f6ffed !important;
+    box-shadow: 0 2px 8px rgba(24, 144, 255, 0.15);
+    transform: translateY(-1px);
+}
+
+.back-button:active {
+    color: #096dd9 !important;
+    border-color: #096dd9 !important;
+    transform: translateY(0);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+}
+
+.back-button::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg,
+    rgba(217, 217, 217, 0.3) 0%,
+    rgba(217, 217, 217, 0.8) 50%,
+    rgba(217, 217, 217, 0.3) 100%);
+}
+
+/* 确保按钮与下方表单的视觉连接 */
+.back-button + .profile-card {
+    margin-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+/* 可选：添加与表单标题的视觉关联 */
+.back-button:hover + .profile-card .ant-card-head-title,
+.back-button:hover ~ .profile-card .ant-card-head-title {
+    color: #40a9ff;
+    transition: color 0.3s ease;
+}
+
+.profile-form {
+    padding: 0 24px;
+}
+
+.form-section {
+    background: #f9f9f9;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 24px;
+    border: 1px solid #f0f0f0;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.save-button {
+    background-color: #1890ff;
+    border-color: #1890ff;
+    width: 120px;
+    height: 40px;
+    font-weight: 500;
+}
+
+.cancel-button {
+    width: 120px;
+    height: 40px;
+}
+
+.tags-container, .goals-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 12px;
+}
+
+.tag-group {
+    flex: 1;
+    min-width: 200px;
+}
+
+.tag-group h4 {
+    font-size: 14px;
+    color: #8c8c8c;
+    margin-bottom: 8px;
+}
+
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.profile-tag {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.empty-tag {
+    color: #bfbfbf;
+    font-style: italic;
+}
+
+.vision-container {
+    width: 100%;
+    margin-top: 16px;
+}
+
+.vision-text {
+    background: #f5f5f5;
+    border-radius: 6px;
+    padding: 12px;
+    line-height: 1.6;
+    min-height: 80px;
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    font-size: 18px;
+    color: #8c8c8c;
 }
 
 /* 响应式设计 */
@@ -67,10 +256,32 @@
     .user-profile-container {
         padding: 16px;
     }
+
+    .avatar-section {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .user-basic-info {
+        margin: 16px 0 0;
+    }
+
+    .tags-container, .goals-container {
+        flex-direction: column;
+        gap: 16px;
+    }
 }
 
 @media (max-width: 480px) {
     .profile-card {
         margin-top: 12px;
+    }
+
+    .section-title {
+        font-size: 16px;
+    }
+
+    .edit-button {
+        width: 100%;
     }
 }

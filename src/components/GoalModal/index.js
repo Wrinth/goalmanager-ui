@@ -6,13 +6,14 @@ import { categories, goalDescriptions, timeUnits } from '../../utils/constants';
 const { Option } = Select;
 
 const GoalModal = ({
-                             visible,
-                             onCancel,
-                             onSubmit,
-                             initialValues,
-                             loading = false,
-                             timeUnit = 'year' // 新增：时间单位参数，默认年
-                         }) => {
+                       visible,
+                       onCancel,
+                       onSubmit,
+                       initialValues,
+                       loading = false,
+                       timeUnit = 'year',
+                       parentGoals = []
+                   }) => {
     const [form] = Form.useForm();
     const [customInputVisible, setCustomInputVisible] = useState(false);
     const [customAction, setCustomAction] = useState('');
@@ -21,6 +22,16 @@ const GoalModal = ({
 
     // 获取时间单位文本
     const getTimeUnitText = () => timeUnits[timeUnit] || timeUnit;
+
+    // 获取上级目标字段名称
+    const getParentField = () => {
+        switch (timeUnit) {
+            case 'month': return 'relatedYearlyGoalId';
+            case 'week': return 'relatedMonthlyPlanId';
+            case 'day': return 'relatedWeeklyPlanId';
+            default: return null;
+        }
+    };
 
     useEffect(() => {
         if (visible) {
@@ -35,7 +46,8 @@ const GoalModal = ({
                 });
             } else {
                 form.setFieldsValue({
-                    category: 'career'
+                    category: 'career',
+                    [getParentField()]: null // 默认不关联上级目标
                 });
             }
         }
@@ -91,11 +103,15 @@ const GoalModal = ({
     };
 
     const currentCategory = form.getFieldValue('category') || 'career';
+    const parentField = getParentField();
+    const parentFieldLabel = timeUnit === 'month' ? '年度目标' :
+        timeUnit === 'week' ? '月度目标' :
+            timeUnit === 'day' ? '周度目标' : '';
 
     return (
         <Modal
             title={`${initialValues ? '编辑' : '新建'}${getTimeUnitText()}目标`}
-            visible={visible}
+            open={visible}
             onCancel={onCancel}
             onOk={handleSubmit}
             confirmLoading={loading}
@@ -118,6 +134,24 @@ const GoalModal = ({
                     </Select>
                 </Form.Item>
 
+                {parentField && (
+                    <Form.Item
+                        name={parentField}
+                        label={`关联${parentFieldLabel}`}
+                    >
+                        <Select
+                            placeholder={`选择关联${parentFieldLabel}（可选）`}
+                            allowClear
+                        >
+                            {parentGoals.map(parent => (
+                                <Option key={parent.id} value={parent.id}>
+                                    {parent.description}
+                                </Option>
+                            ))}
+                        </Select>
+                    </Form.Item>
+                )}
+
                 {selectVisible && (
                     <Form.Item
                         name="description"
@@ -128,7 +162,7 @@ const GoalModal = ({
                             placeholder="请选择目标描述或自定义输入"
                             showSearch
                             optionFilterProp="children"
-                            dropdownRender={menu => (
+                            popupRender={menu => (
                                 <div>
                                     {menu}
                                     <div style={{ padding: '8px', borderTop: '1px solid #d9d9d9' }}>
@@ -202,14 +236,28 @@ const GoalModal = ({
                 </Form.Item>
 
                 <Form.Item
+                    name="descriptionDetail"
+                    label="详细描述"
+                    rules={[{
+                        max: 500,
+                        message: '详细描述不能超过500个字符'
+                    }]}
+                >
+                    <Input.TextArea
+                        placeholder="补充目标细节（可选，最多500字）"
+                        rows={3}
+                        showCount
+                        maxLength={500}
+                    />
+                </Form.Item>
+
+                <Form.Item
                     name={timeUnit}
                     label={`目标${getTimeUnitText()}`}
                     rules={[{ required: true, message: `请选择目标${getTimeUnitText()}` }]}
                 >
                     <InputNumber
-                        placeholder="请输入目标年份"
-                        min={2020}
-                        max={2030}
+                        placeholder="请输入目标時間"
                         style={{ width: '100%' }}
                         disabled
                     />

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Layout, Tabs } from 'antd';
+import { MessageProvider } from './contexts/MessageContext';
 import LoginPage from './pages/LoginPage';
 import UserProfile from './pages/UserProfile';
 import WelcomePage from './pages/WelcomePage';
@@ -30,7 +31,7 @@ function App() {
     }, []);
 
     const handleLogin = (userData) => {
-        localStorage.setItem('authToken', 'user_auth_token'); // 实际项目中存储JWT
+        localStorage.setItem('authToken', userData.authToken); // 实际项目中存储JWT
         localStorage.setItem('userInfo', JSON.stringify(userData)); // 存储用户信息
         setIsAuthenticated(true);
         setUserInfo(userData);
@@ -44,37 +45,39 @@ function App() {
     };
 
     return (
-        <Router>
-            <Routes>
-                <Route
-                    path="/welcome"
-                    element={<WelcomePage />}
-                />
-                <Route
-                    path="/login"
-                    element={!isAuthenticated ?
-                        <LoginPage
-                            onLogin={handleLogin}
-                        /> :
-                        <Navigate to="/" replace />
-                    }
-                />
-                <Route
-                    path="/*"
-                    element={isAuthenticated ?
-                        <MainAppLayout userInfo={userInfo} onLogout={handleLogout} /> :
-                        <Navigate to="/welcome" replace />
-                    }
-                />
-                <Route
-                    path="/user/profile"
-                    element={isAuthenticated ?
-                        <UserProfile  /> :
-                        <Navigate to="/login" replace />
-                    }
-                />
-            </Routes>
-        </Router>
+        <MessageProvider>
+            <Router>
+                <Routes>
+                    <Route
+                        path="/welcome"
+                        element={<WelcomePage />}
+                    />
+                    <Route
+                        path="/login"
+                        element={!isAuthenticated ?
+                            <LoginPage
+                                onLogin={handleLogin}
+                            /> :
+                            <Navigate to="/" replace />
+                        }
+                    />
+                    <Route
+                        path="/*"
+                        element={isAuthenticated ?
+                            <MainAppLayout userInfo={userInfo} onLogout={handleLogout} /> :
+                            <Navigate to="/welcome" replace />
+                        }
+                    />
+                    <Route
+                        path="/user/profile"
+                        element={isAuthenticated ?
+                            <UserProfile  /> :
+                            <Navigate to="/login" replace />
+                        }
+                    />
+                </Routes>
+            </Router>
+        </MessageProvider>
     );
 }
 
@@ -107,7 +110,7 @@ const MainAppLayout = ({ userInfo, onLogout }) => {
     return (
         <Layout className="app-layout">
             <Header className="app-header">
-                <h1>目标管理系统</h1>
+                <img src="/logo-header.png" alt="Goal Manager" className="header-logo" />
                 <div className="user-actions">
                     {userInfo && (
                         <UserDropdown userInfo={userInfo} onLogout={onLogout} />
